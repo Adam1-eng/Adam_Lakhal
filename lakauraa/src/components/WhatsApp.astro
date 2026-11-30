@@ -43,7 +43,7 @@ const lines = [
             <li>
               <a class="wa__opt" data-wa-line={l.id} data-number={l.number} href={`https://wa.me/${l.number}?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener">
                 <span class="wa__flag" aria-hidden="true">{l.flag}</span>
-                <span class="wa__txt"><strong>Clients au {l.country}</strong><small>{fmt(l.number)}</small></span>
+                <span class="wa__txt"><strong>Clients au {l.country}</strong> <small>{fmt(l.number)}</small></span>
                 <span class="wa__badge" data-wa-badge hidden>Recommandé</span>
                 <Icon name="arrow-up-right" class="wa__go" />
               </a>

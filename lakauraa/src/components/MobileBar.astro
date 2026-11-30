@@ -1,0 +1,33 @@
+---
+// Barre d'action collée en bas (téléphone seulement) : une action principale + WhatsApp + appel.
+// Les clics sont comptés par le suivi existant (liens /contact et tel:). Masquée sur /contact, au clavier et avec la bannière cookies.
+import Icon from './Icon.astro';
+import BrandIcon from './BrandIcon.astro';
+import { telHref } from '../lib/content';
+const { contact, whatsapp } = Astro.locals.settings;
+const hasWa = Boolean((whatsapp.ma + whatsapp.ca).replace(/\D/g, ''));
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+if (path === '/contact' || path.startsWith('/admin') || path.startsWith('/avis')) return;
+---
+<nav class="mbar" aria-label="Actions rapides">
+  <a class="mbar__main" href="/contact">Maquette gratuite <Icon name="arrow" class="arrow" /></a>
+  {hasWa && <button type="button" class="mbar__ic mbar__wa" data-wa-open aria-label="Écrire sur WhatsApp"><BrandIcon name="whatsapp" /></button>}
+  <a class="mbar__ic" href={telHref(contact.phone)} aria-label={`Appeler au ${contact.phone}`}><Icon name="phone" /></a>
+</nav>
+<style>
+  .mbar { display: none; }
+  @media (max-width: 760px) {
+    .mbar { position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; display: flex; gap: 0.6rem; align-items: center;
+      padding: 0.6rem max(0.9rem, env(safe-area-inset-right)) calc(0.6rem + env(safe-area-inset-bottom)) max(0.9rem, env(safe-area-inset-left));
+      background: rgb(11 11 15 / 0.98); border-top: 1px solid var(--line-2); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    .mbar__main { flex: 1; min-height: 52px; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 999px; background: var(--blue); color: #fff; font-weight: 700; font-size: 1.02rem; text-decoration: none; touch-action: manipulation; }
+    .mbar__main:active { transform: scale(0.97); filter: brightness(0.92); }
+    .mbar__ic { flex: none; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line-2); background: #17171f; color: var(--text); touch-action: manipulation; }
+    .mbar__ic:active { transform: scale(0.94); background: #22222c; }
+    .mbar__ic :global(svg) { width: 24px; height: 24px; }
+    .mbar__wa { background: #25d366; border-color: #25d366; color: #fff; }
+    :global(body:has(.mbar)) { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+    :global(.wa__fab) { display: none !important; }
+    :global(body:has(input:focus, textarea:focus, select:focus, dialog[open], [data-ck-banner]:not([hidden]))) .mbar { display: none; }
+  }
+</style>

@@ -15,7 +15,7 @@ const date = (r.publishedAt ?? r.submittedAt ?? r.createdAt).toLocaleDateString(
   <blockquote>« {r.comment} »</blockquote>
   <figcaption>
     <span class="rv__avatar" aria-hidden="true">{r.author.slice(0, 1).toUpperCase()}</span>
-    <span class="rv__who"><strong>{r.author}</strong><small>{[r.business, date].filter(Boolean).join(' · ')}</small></span>
+    <span class="rv__who"><strong>{r.author}</strong> <small>{[r.business, date].filter(Boolean).join(' · ')}</small></span>
   </figcaption>
   {showProject && r.project && (
     <a class="rv__project" href={`/projets/${r.project.slug}`}>

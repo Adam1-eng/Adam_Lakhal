@@ -12,6 +12,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import WhatsApp from '../components/WhatsApp.astro';
 import CookiePrefs from '../components/CookiePrefs.astro';
+import MobileBar from '../components/MobileBar.astro';
 import { site } from '../data/site';
 import { SITE, entryPrice, money } from '../config/site';
 import { activeSocials } from '../lib/content';
@@ -81,7 +82,7 @@ const safeJson = (o: unknown) => JSON.stringify(o).replace(/</g, '\\u003c').repl
 <html lang="fr-CA" class="no-js">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -94,6 +95,7 @@ const safeJson = (o: unknown) => JSON.stringify(o).replace(/</g, '\\u003c').repl
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="sitemap" href="/sitemap-index.xml" />
 
     <meta property="og:type" content={schema.some((x) => x['@type'] === 'CreativeWork') ? 'article' : 'website'} />
@@ -134,7 +136,9 @@ const safeJson = (o: unknown) => JSON.stringify(o).replace(/</g, '\\u003c').repl
     </main>
     <Footer />
     <WhatsApp message={waMessage} />
+    <MobileBar />
     <CookiePrefs />
     <div class="noise" aria-hidden="true"></div>
+    <script is:inline>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})</script>
   </body>
 </html>
