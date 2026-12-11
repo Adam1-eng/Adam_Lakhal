@@ -1,0 +1,41 @@
+---
+interface Props { items: { q: string; a: string }[]; level?: 'h2' | 'h3' }
+const { items, level = 'h2' } = Astro.props;
+const H = level;
+---
+<div class="faq" data-faq>
+  {items.map((it, i) => (
+    <div class="faq__item">
+      <H class="faq__h">
+        <button type="button" class="faq__q" aria-expanded="false" aria-controls={`faq-r-${i}`} id={`faq-q-${i}`}>
+          <span>{it.q}</span><span class="faq__sign" aria-hidden="true"></span>
+        </button>
+      </H>
+      <div class="faq__a" id={`faq-r-${i}`} role="region" aria-labelledby={`faq-q-${i}`}><p>{it.a}</p></div>
+    </div>
+  ))}
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-faq]').forEach((faq) => {
+    const btns = [...faq.querySelectorAll<HTMLButtonElement>('.faq__q')];
+    // Sans JavaScript, toutes les réponses restent visibles ; avec, une seule ouverte à la fois.
+    btns.forEach((b) => (document.getElementById(b.getAttribute('aria-controls')!)!.hidden = true));
+    btns.forEach((b) => b.addEventListener('click', () => {
+      const open = b.getAttribute('aria-expanded') === 'true';
+      btns.forEach((o) => { o.setAttribute('aria-expanded', 'false'); document.getElementById(o.getAttribute('aria-controls')!)!.hidden = true; });
+      if (!open) { b.setAttribute('aria-expanded', 'true'); document.getElementById(b.getAttribute('aria-controls')!)!.hidden = false; }
+    }));
+  });
+</script>
+<style>
+  .faq { border-top: 1px solid var(--line); max-width: 760px; }
+  .faq__item { border-bottom: 1px solid var(--line); }
+  .faq__h { margin: 0; font: inherit; }
+  .faq__q { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.15rem 0; min-height: 56px; background: none; border: 0; color: var(--ink); font: 500 1.3rem/1.25 var(--serif); text-align: left; cursor: pointer; touch-action: manipulation; }
+  .faq__q:active { color: var(--wine); }
+  .faq__sign { flex: none; width: 18px; height: 18px; position: relative; }
+  .faq__sign::before, .faq__sign::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1.5px; background: var(--wine); transition: transform 0.2s; }
+  .faq__sign::after { transform: rotate(90deg); }
+  .faq__q[aria-expanded='true'] .faq__sign::after { transform: rotate(0); }
+  .faq__a p { margin: 0 0 1.2rem; color: var(--ink-soft); max-width: 60ch; }
+</style>

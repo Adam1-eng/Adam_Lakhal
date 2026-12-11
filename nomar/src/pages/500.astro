@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import { identity } from '../config/site';
+---
+<Base title={`Erreur temporaire · ${identity.name}`} description={`Un problème temporaire empêche d’afficher cette page du site ${identity.name}. Réessayez dans un instant ou écrivez sur Instagram.`} noindex>
+  <section class="wrap center">
+    <p class="eyebrow">Erreur 500</p>
+    <h1>Un petit <em>souci</em></h1>
+    <p class="lead">La page n’a pas pu s’afficher. Réessayez dans un instant.</p>
+    <div class="btn-row"><a class="btn btn--solid" href="/">Accueil</a><a class="btn btn--ghost" href={identity.instagram.dmUrl} rel="noopener" target="_blank">Écrire sur Instagram<span class="sr-only"> (nouvel onglet)</span></a></div>
+  </section>
+</Base>
+<style>.center { text-align: center; } .center .lead { margin-inline: auto; } .center .btn-row { justify-content: center; }</style>

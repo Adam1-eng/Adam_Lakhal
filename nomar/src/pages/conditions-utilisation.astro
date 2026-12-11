@@ -1,0 +1,17 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+import { identity } from '../config/site';
+---
+<LegalPage title={`Conditions d’utilisation · ${identity.name}`} h1="Conditions d’utilisation" path="/conditions-utilisation"
+  description={`Règles d’utilisation du site ${identity.name} : contenu présenté, photos des créations, liens vers Instagram et responsabilité.`}>
+  <h2>Objet du site</h2>
+  <p>Ce site présente les press-on nails créés par {identity.name} et permet de préparer un message de commande à envoyer sur Instagram.</p>
+  <h2>Photos et contenus</h2>
+  <p>Les photos montrent des créations réelles. Chaque set étant fait main, de légères différences de teinte ou de détail sont possibles. Les photos et textes ne peuvent pas être réutilisés sans accord.</p>
+  <h2>Commandes</h2>
+  <p>Aucune vente n’est conclue sur ce site. Les détails d’une commande (modèle, prix, remise) sont convenus par message avec {identity.name}.</p>
+  <h2>Liens externes</h2>
+  <p>Les liens vers Instagram, Google Maps ou OpenStreetMap mènent à des services tiers, soumis à leurs propres conditions.</p>
+  <h2>Disponibilité</h2>
+  <p>Le site est fourni tel quel. Une interruption temporaire peut survenir pour maintenance ou mise à jour.</p>
+</LegalPage>

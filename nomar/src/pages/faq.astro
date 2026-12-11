@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import Faq from '../components/Faq.astro';
+import { identity, faq } from '../config/site';
+const jsonLd = [{
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+}];
+---
+<Base
+  title={`Questions fréquentes · ${identity.name}`}
+  description={`Press-on nails ${identity.brand} : comment commander, prix, formes, livraison et localisation à ${identity.location.city}, ${identity.location.wilaya}.`}
+  crumbs={[{ name: 'FAQ', path: '/faq' }]}
+  jsonLd={jsonLd}
+>
+  <header class="wrap page-head">
+    <p class="eyebrow">FAQ</p>
+    <h1>Questions <em>fréquentes</em></h1>
+    <p class="lead">Touchez une question pour lire la réponse.</p>
+  </header>
+  <section class="wrap faqwrap" aria-label="Questions et réponses"><Faq items={faq} /></section>
+  <section class="cta-final">
+    <div class="wrap">
+      <h2>Une autre <em>question</em> ?</h2>
+      <p class="lead">Écrivez directement à @{identity.instagram.handle}.</p>
+      <div class="btn-row">
+        <a class="btn btn--solid" href="/contact">Préparer mon message</a>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>.faqwrap { padding-bottom: clamp(3rem, 8vw, 6rem); }</style>

@@ -37,9 +37,37 @@ export const identity = {
   phone: null as string | null,
   whatsapp: null as string | null,
   email: null as string | null,
-  /** Domaine non connu : laissé null. */
+  /** Domaine non connu : laissé null (canonique, sitemap et Search Console s'activent quand il est renseigné). */
   siteUrl: null as string | null,
+  /** Statut légal, registre du commerce (RC), NIF : inconnus, lignes masquées. */
+  legal: {
+    status: null as string | null,
+    rc: null as string | null,
+    nif: null as string | null,
+    owner: null as string | null,
+  },
 };
+
+/** Hébergeur (fait public, requis dans les mentions légales). */
+export const host = {
+  name: 'Vercel Inc.',
+  address: '440 N Barranca Ave #4133, Covina, CA 91723, États-Unis',
+  url: 'https://vercel.com',
+};
+
+/** Réalisation de la maquette. */
+export const maker = { name: 'Adam Lakhal' };
+
+/** Date de dernière mise à jour des pages légales. */
+export const legalUpdated = '2026-12-11';
+
+/** Navigation : 5 éléments maximum. */
+export const nav = [
+  { href: '/', label: 'Accueil' },
+  { href: '/collection', label: 'Collection' },
+  { href: '/faq', label: 'FAQ' },
+  { href: '/contact', label: 'Commander' },
+];
 
 /** Formatage des prix : dinar algérien. Un prix null n'est pas affiché. */
 export const currency = { code: 'DZD', label: 'DA' };
@@ -165,6 +193,9 @@ export const media = {
   craft: ['01.jpg', '05.jpg'],
 };
 
+/** Avis clients : uniquement de vrais avis. Liste vide = section masquée. */
+export const reviews: { author: string; text: string; date: string }[] = [];
+
 /** Inconnu : livraison, paiement, délais, tailles. Rien n'est affiché tant que c'est vide. */
 export const ordering = {
   delivery: null as string | null,
@@ -172,3 +203,46 @@ export const ordering = {
   leadTime: null as string | null,
   sizing: null as string | null,
 };
+
+/** Comment commander : étapes du site lui-même (rien sur ses délais, inconnus). */
+export const steps = [
+  { n: '01', title: 'Choisissez un modèle', text: 'Parcourez la collection et ouvrez la fiche du set qui vous plaît.' },
+  { n: '02', title: 'Préparez votre message', text: 'Le formulaire Commander rédige le message pour vous : modèle, prénom, précisions.' },
+  { n: '03', title: 'Envoyez-le sur Instagram', text: `Le message est copié : collez-le dans la conversation avec @${'nomar_press_on_nails'}.` },
+];
+
+const shapesList = [...new Set(collection.map((s) => s.shape))];
+
+/** FAQ construite à partir de la config : aucune réponse inventée. */
+export const faq: { q: string; a: string }[] = [
+  {
+    q: 'Qu’est-ce que des press-on nails ?',
+    a: 'Ce sont des faux ongles prêts à poser, que l’on applique soi-même sur ses ongles naturels, sans rendez-vous en salon.',
+  },
+  {
+    q: 'Les ongles sont-ils vraiment faits main ?',
+    a: 'Oui. Chaque set de la collection est créé à la main, ongle par ongle, avant d’être vendu.',
+  },
+  {
+    q: 'Comment commander ?',
+    a: `Par message Instagram à @${identity.instagram.handle}. La page Commander prépare le message pour vous : il suffit ensuite de le coller dans la conversation.`,
+  },
+  {
+    q: 'Quels sont les prix ?',
+    a: collection.some((s) => s.price != null)
+      ? `Le prix est indiqué sur la fiche de chaque modèle, en ${currency.label}.`
+      : 'Les prix ne sont pas encore affichés sur le site. Demandez le prix du modèle qui vous plaît par message Instagram.',
+  },
+  {
+    q: 'Quelles formes d’ongles sont proposées ?',
+    a: `Dans la collection actuelle : forme ${shapesList.join(' et forme ')}. La forme est indiquée sur chaque fiche.`,
+  },
+  {
+    q: 'Où se trouve Nomar ?',
+    a: `À ${identity.location.city}, dans la wilaya de ${identity.location.wilaya} (${identity.country}). L’adresse précise n’est pas publiée sur le site.`,
+  },
+  {
+    q: 'Livrez-vous ?',
+    a: ordering.delivery ?? 'Les modalités de livraison ne sont pas encore publiées sur le site. Demandez-les par message Instagram.',
+  },
+];

@@ -1,0 +1,142 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import MapBlock from '../components/MapBlock.astro';
+import { identity, collection } from '../config/site';
+---
+<Base
+  title={`Commander des press-on nails · ${identity.name}`}
+  description={`Choisissez un modèle, préparez votre message et envoyez-le sur Instagram à @${identity.instagram.handle}. ${identity.location.city}, ${identity.location.wilaya}.`}
+  crumbs={[{ name: 'Commander', path: '/contact' }]}
+>
+  <header class="wrap page-head">
+    <p class="eyebrow">Commander</p>
+    <h1>Préparez votre <em>message</em></h1>
+    <p class="lead">Les commandes se font par message Instagram. Remplissez ces champs : le site rédige le message et le copie pour vous.</p>
+  </header>
+
+  <section class="wrap order" aria-labelledby="t-form">
+    <h2 id="t-form" class="sr-only">Formulaire de message</h2>
+    <form class="form" data-order novalidate>
+      <div class="field">
+        <label for="f-modele">Modèle</label>
+        <select id="f-modele" name="modele" required>
+          <option value="">Choisir un modèle</option>
+          {collection.map((s) => <option value={s.id}>{s.title}</option>)}
+          <option value="autre">Autre / je ne sais pas encore</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="f-prenom">Prénom <span class="opt">(facultatif)</span></label>
+        <input id="f-prenom" name="prenom" type="text" autocomplete="given-name" maxlength="40" />
+      </div>
+      <div class="field">
+        <label for="f-msg">Précisions <span class="opt">(facultatif)</span></label>
+        <textarea id="f-msg" name="message" rows="3" maxlength="400" aria-describedby="f-msg-aide"></textarea>
+        <p class="aide" id="f-msg-aide">Par exemple : une question sur la taille ou la livraison.</p>
+      </div>
+      <p class="err" data-err role="alert" hidden>Choisissez un modèle (ou « Autre »).</p>
+      <button type="submit" class="btn btn--solid">Préparer mon message Instagram</button>
+      <p class="aide">Rien n’est envoyé par ce site : votre message reste sur votre téléphone jusqu’à ce que vous l’envoyiez sur Instagram.</p>
+    </form>
+
+    <div class="out" data-out hidden>
+      <h2 class="out__t" tabindex="-1">Votre message est <em>prêt</em></h2>
+      <label for="f-out" class="sr-only">Message préparé</label>
+      <textarea id="f-out" readonly rows="5"></textarea>
+      <p class="out__state" data-copy-state aria-live="polite"></p>
+      <div class="btn-row">
+        <a class="btn btn--solid" href={identity.instagram.dmUrl} rel="noopener" target="_blank"><Icon name="instagram" size={18} />Ouvrir Instagram et coller<span class="sr-only"> (nouvel onglet)</span></a>
+        <button type="button" class="btn btn--ghost" data-copy>Copier à nouveau</button>
+      </div>
+    </div>
+
+    <noscript>
+      <p class="lead">Sans JavaScript, écrivez directement : <a href={identity.instagram.dmUrl}>message à @{identity.instagram.handle}</a>.</p>
+    </noscript>
+  </section>
+
+  <section class="wrap direct" aria-labelledby="t-direct">
+    <h2 id="t-direct">Ou écrivez <em>directement</em></h2>
+    <ul class="direct__list">
+      <li><a href={identity.instagram.dmUrl} rel="noopener" target="_blank"><Icon name="message" /><span>Message Instagram à @{identity.instagram.handle}</span><span class="sr-only"> (nouvel onglet)</span></a></li>
+      {identity.whatsapp && <li><a href={`https://wa.me/${identity.whatsapp.replace(/\D/g, '')}`}>WhatsApp</a></li>}
+      {identity.phone && <li><a href={`tel:${identity.phone.replace(/\s/g, '')}`}>Appeler</a></li>}
+      {identity.email && <li><a href={`mailto:${identity.email}`}>{identity.email}</a></li>}
+    </ul>
+  </section>
+
+  <section class="wrap where" aria-labelledby="t-where">
+    <h2 id="t-where">Où se trouve <em>Nomar</em></h2>
+    <MapBlock />
+  </section>
+</Base>
+
+<script>
+  import { collection, identity } from '../config/site';
+  const form = document.querySelector<HTMLFormElement>('[data-order]')!;
+  const out = document.querySelector<HTMLElement>('[data-out]')!;
+  const area = document.querySelector<HTMLTextAreaElement>('#f-out')!;
+  const state = document.querySelector<HTMLElement>('[data-copy-state]')!;
+  const err = document.querySelector<HTMLElement>('[data-err]')!;
+  const select = form.elements.namedItem('modele') as HTMLSelectElement;
+
+  const pre = new URLSearchParams(location.search).get('modele');
+  if (pre && [...select.options].some((o) => o.value === pre)) select.value = pre;
+
+  const clean = (v: FormDataEntryValue | null, max: number) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(area.value); state.textContent = 'Message copié. Ouvrez Instagram et collez-le dans la conversation.'; }
+    catch { area.select(); state.textContent = 'Copie automatique impossible : sélectionnez le texte et copiez-le.'; }
+  };
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const data = new FormData(form);
+    const modele = clean(data.get('modele'), 60);
+    const valid = modele === 'autre' || collection.some((s) => s.id === modele);
+    err.hidden = valid;
+    select.setAttribute('aria-invalid', String(!valid));
+    if (!valid) { select.focus(); return; }
+    const set = collection.find((s) => s.id === modele);
+    const prenom = clean(data.get('prenom'), 40);
+    const msg = clean(data.get('message'), 400);
+    const lines = [
+      `Bonjour${prenom ? `, je m’appelle ${prenom}` : ''} !`,
+      set ? `Le modèle « ${set.title} » m’intéresse (vu sur votre site).` : 'Je voudrais des press-on nails, je n’ai pas encore choisi le modèle.',
+      msg,
+      'Merci !',
+    ].filter(Boolean);
+    area.value = lines.join('\n');
+    out.hidden = false;
+    out.querySelector<HTMLElement>('.out__t')!.focus();
+    await copy();
+  });
+  document.querySelector('[data-copy]')!.addEventListener('click', copy);
+  void identity;
+</script>
+
+<style>
+  .order { display: grid; gap: 2rem; padding-bottom: 2rem; }
+  @media (min-width: 900px) { .order { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
+  .form { display: grid; gap: 1.2rem; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(1.2rem, 4vw, 2rem); }
+  .field { display: grid; gap: 0.4rem; }
+  label { font-weight: 500; }
+  .opt { font-weight: 400; color: var(--ink-soft); }
+  input, select, textarea { font: inherit; font-size: 1rem; color: var(--ink); background: var(--cream); border: 1px solid #b9a29c; border-radius: 12px; padding: 0.75rem 0.9rem; min-height: 48px; width: 100%; }
+  textarea { resize: vertical; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
+  select[aria-invalid='true'] { border-color: var(--wine); }
+  .aide { margin: 0; font-size: 1rem; color: var(--ink-soft); }
+  .err { margin: 0; color: var(--wine); font-weight: 500; }
+  .out { background: var(--blush); border-radius: var(--radius); padding: clamp(1.2rem, 4vw, 2rem); }
+  .out__t { font-size: 1.8rem; }
+  .out__t:focus { outline: none; }
+  .out textarea { background: #fff; }
+  .out__state { margin: 0.6rem 0 0; font-size: 1rem; color: var(--ink); }
+  .direct { padding-block: 2.5rem; }
+  .direct__list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.6rem; }
+  .direct__list a { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 48px; color: var(--wine); font-weight: 500; }
+  .where { padding-bottom: clamp(3rem, 8vw, 6rem); }
+</style>

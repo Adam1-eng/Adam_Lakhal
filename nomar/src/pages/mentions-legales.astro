@@ -1,0 +1,25 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+import { identity, host, maker, status } from '../config/site';
+const L = identity.legal;
+---
+<LegalPage title={`Mentions légales · ${identity.name}`} h1="Mentions légales" path="/mentions-legales"
+  description={`Éditeur, hébergeur et propriété intellectuelle du site ${identity.name}, créatrice de press-on nails à ${identity.location.city}, ${identity.location.wilaya}.`}>
+  <h2>Éditeur du site</h2>
+  <dl>
+    <dt>Nom commercial</dt><dd>{identity.name}</dd>
+    {L.owner && <><dt>Responsable</dt><dd>{L.owner}</dd></>}
+    {L.status && <><dt>Statut</dt><dd>{L.status}</dd></>}
+    {L.rc && <><dt>Registre du commerce</dt><dd>{L.rc}</dd></>}
+    {L.nif && <><dt>NIF</dt><dd>{L.nif}</dd></>}
+    <dt>Localisation</dt><dd>{identity.location.city}, wilaya de {identity.location.wilaya}, {identity.country}</dd>
+    <dt>Contact</dt><dd><a href={identity.instagram.url} rel="noopener" target="_blank">Instagram @{identity.instagram.handle}<span class="sr-only"> (nouvel onglet)</span></a>{identity.email && <> · <a href={`mailto:${identity.email}`}>{identity.email}</a></>}</dd>
+  </dl>
+  {status.demo && <p>Ce site est une maquette de démonstration réalisée par {maker.name}. Il n’est pas encore le site officiel de {identity.name}.</p>}
+  <h2>Hébergement</h2>
+  <p>{host.name}, {host.address}. <a href={host.url} rel="noopener" target="_blank">{host.url.replace('https://', '')}<span class="sr-only"> (nouvel onglet)</span></a></p>
+  <h2>Propriété intellectuelle</h2>
+  <p>Les photos des créations, les textes et le nom {identity.name} appartiennent à leur auteure. Toute reproduction sans autorisation écrite est interdite.</p>
+  <h2>Réalisation</h2>
+  <p>Conception et développement : {maker.name}.</p>
+</LegalPage>

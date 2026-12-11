@@ -1,0 +1,13 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+import { identity } from '../config/site';
+---
+<LegalPage title={`Cookies · ${identity.name}`} h1="Politique cookies" path="/cookies"
+  description={`Le site ${identity.name} n’utilise aucun cookie : ni mesure d’audience, ni publicité, ni pistage. Explications sur la carte et la page hors ligne.`}>
+  <h2>Aucun cookie</h2>
+  <p>Ce site ne dépose aucun cookie, ni de mesure d’audience, ni de publicité, ni de pistage. C’est pourquoi aucune bannière de consentement ne s’affiche.</p>
+  <h2>Page hors connexion</h2>
+  <p>Pour afficher une page d’aide quand vous n’avez plus de réseau, votre navigateur garde une seule page (« hors connexion ») dans son stockage. Elle ne contient aucune information sur vous.</p>
+  <h2>Services tiers</h2>
+  <p>La carte OpenStreetMap ne se charge qu’après votre clic. Instagram ne s’ouvre que si vous suivez un lien vers lui : ses propres cookies dépendent alors de Meta.</p>
+</LegalPage>

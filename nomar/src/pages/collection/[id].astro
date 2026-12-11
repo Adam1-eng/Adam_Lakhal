@@ -1,0 +1,75 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import Viewer from '../../components/Viewer.astro';
+import { identity, collection, paletteLabels, currency, type NailSet } from '../../config/site';
+import { photo, price } from '../../lib/photos';
+
+export function getStaticPaths() {
+  return collection.map((set, i) => ({ params: { id: set.id }, props: { set, i } }));
+}
+interface Props { set: NailSet; i: number }
+const { set: s, i } = Astro.props;
+const prev = collection[(i - 1 + collection.length) % collection.length];
+const next = collection[(i + 1) % collection.length];
+const p = price(s.price, currency.label);
+const jsonLd = [{
+  '@context': 'https://schema.org',
+  '@type': 'ImageObject',
+  name: s.title,
+  description: `${s.description} Press-on nails faits main, forme ${s.shape}.`,
+  caption: s.alt,
+  creator: { '@type': 'Organization', name: identity.name },
+}];
+---
+<Base
+  title={`${s.title} · Press-on nails ${identity.brand}`}
+  description={`${s.description} Set de press-on nails fait main, forme ${s.shape}, par ${identity.name} à ${identity.location.city}, ${identity.location.wilaya}.`}
+  crumbs={[{ name: 'Collection', path: '/collection' }, { name: s.title, path: `/collection/${s.id}` }]}
+  jsonLd={jsonLd}
+>
+  <article class="wrap item">
+    <div class="item__media">
+      <button type="button" class="item__zoom" data-zoom={s.id} aria-label={`Agrandir la photo : ${s.title}`}>
+        <Image src={photo(s.photo)} alt={s.alt} widths={[360, 560, 736]} sizes="(min-width: 900px) 520px, 92vw" loading="eager" fetchpriority="high" />
+        <span class="item__icon"><Icon name="zoom" size={18} /></span>
+      </button>
+    </div>
+    <div class="item__info">
+      <p class="eyebrow">{s.palette.map((x) => paletteLabels[x]).join(' · ')}</p>
+      <h1>{s.title}</h1>
+      <p class="lead">{s.description}</p>
+      <dl class="item__facts">
+        <div><dt>Forme</dt><dd>{s.shape}</dd></div>
+        <div><dt>Fabrication</dt><dd>faite main</dd></div>
+        <div><dt>Prix</dt><dd>{p ?? 'sur demande, par message'}</dd></div>
+      </dl>
+      <div class="btn-row">
+        <a class="btn btn--solid" href={`/contact?modele=${s.id}`}>Commander ce modèle <Icon name="arrow" size={18} /></a>
+      </div>
+      <nav class="item__nav" aria-label="Autres modèles">
+        <a href={`/collection/${prev.id}`}><span class="flip"><Icon name="arrow" size={18} /></span><span><span class="sr-only">Modèle précédent : </span>{prev.title}</span></a>
+        <a href={`/collection/${next.id}`}><span><span class="sr-only">Modèle suivant : </span>{next.title}</span><Icon name="arrow" size={18} /></a>
+      </nav>
+    </div>
+  </article>
+  <Viewer only={s.id} />
+</Base>
+<style>
+  .item { display: grid; gap: clamp(1.5rem, 5vw, 4rem); padding-block: 1.5rem clamp(3rem, 8vw, 6rem); align-items: start; }
+  @media (min-width: 900px) { .item { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+  .item__zoom { position: relative; display: block; width: 100%; padding: 0; border: 0; border-radius: var(--radius); overflow: hidden; background: var(--blush); cursor: zoom-in; }
+  .item__zoom :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+  .item__icon { position: absolute; right: 0.9rem; bottom: 0.9rem; width: 44px; height: 44px; border-radius: 50%; background: rgba(255, 255, 255, 0.94); color: var(--wine); display: grid; place-items: center; }
+  .item__info h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); }
+  .item__facts { display: grid; gap: 0; margin: 1.5rem 0 0; border-top: 1px solid var(--line); }
+  .item__facts div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.8rem 0; border-bottom: 1px solid var(--line); }
+  .item__facts dt { color: var(--ink-soft); }
+  .item__facts dd { margin: 0; font-weight: 500; text-align: right; }
+  .item__nav { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin-top: 2.5rem; }
+  .item__nav a { display: flex; align-items: center; gap: 0.5rem; padding: 0.9rem 1rem; min-height: 56px; border: 1px solid var(--line); border-radius: 14px; color: var(--ink); text-decoration: none; font-size: 0.95rem; background: #fff; }
+  .item__nav a:last-child { justify-content: flex-end; text-align: right; }
+  .item__nav a > :global(svg), .flip { color: var(--wine); flex: none; }
+  .flip { display: grid; transform: scaleX(-1); }
+</style>

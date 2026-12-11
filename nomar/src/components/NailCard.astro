@@ -1,0 +1,32 @@
+---
+import { Image } from 'astro:assets';
+import { currency, type NailSet } from '../config/site';
+import { photo, price } from '../lib/photos';
+interface Props { set: NailSet; sizes?: string; level?: 'h2' | 'h3' }
+const { set: s, sizes = '(min-width: 1100px) 360px, (min-width: 700px) 45vw, 92vw', level = 'h3' } = Astro.props;
+const Tag = level;
+const p = price(s.price, currency.label);
+---
+<article class="nail">
+  <a class="nail__link" href={`/collection/${s.id}`}>
+    <span class="nail__img"><Image src={photo(s.photo)} alt={s.alt} widths={[320, 480, 736]} sizes={sizes} /></span>
+    <span class="nail__body">
+      <Tag class="nail__t">{s.title}</Tag>
+      <span class="nail__d">{s.description}</span>
+      <span class="nail__tags"><span>Forme {s.shape}</span>{p && <span class="nail__price">{p}</span>}</span>
+    </span>
+  </a>
+</article>
+<style>
+  .nail { height: 100%; }
+  .nail__link { display: flex; flex-direction: column; height: 100%; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; color: var(--ink); text-decoration: none; touch-action: manipulation; }
+  .nail__link:active { transform: scale(0.99); }
+  .nail__img { display: block; background: var(--blush); overflow: hidden; }
+  .nail__img :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; transition: transform 0.28s ease; }
+  .nail__link:hover :global(img) { transform: scale(1.03); }
+  .nail__body { display: flex; flex-direction: column; gap: 0.35rem; padding: 1.1rem 1.25rem 1.3rem; }
+  .nail__t { font: 500 1.45rem/1.15 var(--serif); margin: 0; }
+  .nail__d { color: var(--ink-soft); font-size: 1rem; }
+  .nail__tags { display: flex; justify-content: space-between; gap: 1rem; margin-top: 0.5rem; font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
+  .nail__price { color: var(--wine); font-weight: 500; letter-spacing: 0.04em; }
+</style>

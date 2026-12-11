@@ -2,9 +2,12 @@
 import Base from '../layouts/Base.astro';
 import { identity } from '../config/site';
 ---
-<Base title={`Page introuvable · ${identity.name}`} description={`Cette page n’existe pas. Retournez à l’accueil pour découvrir la collection de press-on nails faits main de ${identity.name}.`}>
-  <section><div class="wrap" style="text-align:center">
+<Base title={`Page introuvable · ${identity.name}`} description={`Cette page n’existe pas. Retrouvez la collection de press-on nails faits main de ${identity.name} depuis l’accueil.`} noindex>
+  <section class="wrap center">
+    <p class="eyebrow">Erreur 404</p>
     <h1>Page <em>introuvable</em></h1>
-    <p><a class="btn btn--solid" href="/">Retour à l’accueil</a></p>
-  </div></section>
+    <p class="lead">Le lien est peut-être ancien. La collection, elle, est toujours là.</p>
+    <div class="btn-row"><a class="btn btn--solid" href="/collection">Voir la collection</a><a class="btn btn--ghost" href="/">Accueil</a></div>
+  </section>
 </Base>
+<style>.center { text-align: center; } .center .lead { margin-inline: auto; } .center .btn-row { justify-content: center; }</style>

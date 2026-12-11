@@ -3,32 +3,64 @@ import '@fontsource/cormorant-garamond/400.css';
 import '@fontsource/cormorant-garamond/500.css';
 import '@fontsource/cormorant-garamond/500-italic.css';
 import '@fontsource-variable/jost';
+import serifUrl from '@fontsource/cormorant-garamond/files/cormorant-garamond-latin-500-normal.woff2?url';
+import sansUrl from '@fontsource-variable/jost/files/jost-latin-wght-normal.woff2?url';
 import '../styles/global.css';
-import { identity, status } from '../config/site';
+import { identity, status, nav } from '../config/site';
 import Icon from '../components/Icon.astro';
+import MobileBar from '../components/MobileBar.astro';
 
-interface Props { title: string; description: string; jsonLd?: Record<string, unknown>[] }
-const { title, description, jsonLd = [] } = Astro.props;
-const robots = status.demo ? 'noindex, nofollow' : 'index, follow, max-image-preview:large';
+interface Props {
+  title: string;
+  description: string;
+  /** Fil d'Ariane (pages internes) : [{ name, path }] sans l'accueil. */
+  crumbs?: { name: string; path: string }[];
+  jsonLd?: Record<string, unknown>[];
+  noindex?: boolean;
+}
+const { title, description, crumbs = [], jsonLd = [], noindex = false } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const abs = (p: string) => (identity.siteUrl ? new URL(p, identity.siteUrl).href : p);
+const robots = status.demo || noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large';
+const ld = [...jsonLd];
+if (crumbs.length) {
+  ld.push({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [{ name: 'Accueil', path: '/' }, ...crumbs].map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: abs(c.path) })),
+  });
+}
 const year = new Date().getFullYear();
+const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(href + '/'));
 ---
 <!doctype html>
 <html lang="fr" class="no-js">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="robots" content={robots} />
+    {identity.siteUrl && <link rel="canonical" href={abs(path)} />}
     <meta name="theme-color" content="#fbf6f1" />
+    <link rel="preload" href={serifUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={sansUrl} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    {identity.siteUrl && <link rel="sitemap" href="/sitemap.xml" />}
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="fr_DZ" />
     <meta property="og:site_name" content={identity.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    {jsonLd.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
-    <script is:inline>document.documentElement.classList.replace('no-js', 'js');</script>
+    {identity.siteUrl && <meta property="og:url" content={abs(path)} />}
+    <meta property="og:image" content={abs('/og.png')} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${identity.name}, press-on nails faits main`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {ld.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
   </head>
   <body>
     <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -42,44 +74,85 @@ const year = new Date().getFullYear();
         </a>
         <nav aria-label="Navigation principale">
           <ul>
-            <li><a href="/#collection">Collection</a></li>
-            <li class="hide-s"><a href="/#atelier">L’atelier</a></li>
-            <li><a href="/#carte">Où ?</a></li>
+            {nav.filter((n) => n.href !== '/').map((n) => (
+              <li><a href={n.href} aria-current={isCurrent(n.href) ? 'page' : undefined}>{n.label}</a></li>
+            ))}
             <li><a class="top__ig" href={identity.instagram.url} rel="noopener" target="_blank">
-              <Icon name="instagram" /><span class="hide-s">Instagram</span><span class="sr-only"> @{identity.instagram.handle} (nouvel onglet)</span>
+              <Icon name="instagram" /><span class="sr-only">Instagram @{identity.instagram.handle} (nouvel onglet)</span>
             </a></li>
           </ul>
         </nav>
       </div>
     </header>
+    {crumbs.length > 0 && (
+      <nav class="crumbs wrap" aria-label="Fil d’Ariane">
+        <ol>
+          <li><a href="/">Accueil</a></li>
+          {crumbs.map((c, i) => <li>{i === crumbs.length - 1 ? <span aria-current="page">{c.name}</span> : <a href={c.path}>{c.name}</a>}</li>)}
+        </ol>
+      </nav>
+    )}
     <main id="contenu" tabindex="-1"><slot /></main>
     <footer class="foot">
       <div class="wrap foot__in">
-        <p class="foot__brand">{identity.brand} <span>{identity.tagline}</span></p>
-        <p>{identity.craft}</p>
-        <p><a href={identity.instagram.url} rel="noopener" target="_blank">@{identity.instagram.handle}<span class="sr-only"> (nouvel onglet)</span></a></p>
-        <p class="foot__small">© {year} {identity.name}{status.demo && ' · Maquette de démonstration'}</p>
+        <div>
+          <p class="foot__brand">{identity.brand} <span>{identity.tagline}</span></p>
+          <p>{identity.craft}</p>
+          <p>{identity.location.city}, {identity.location.wilaya} · {identity.country}</p>
+          <p><a href={identity.instagram.url} rel="noopener" target="_blank">@{identity.instagram.handle}<span class="sr-only"> (nouvel onglet)</span></a></p>
+        </div>
+        <nav aria-label="Pages du site">
+          <ul>
+            {nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+          </ul>
+        </nav>
+        <nav aria-label="Informations légales">
+          <ul>
+            <li><a href="/mentions-legales">Mentions légales</a></li>
+            <li><a href="/confidentialite">Confidentialité</a></li>
+            <li><a href="/conditions-utilisation">Conditions d’utilisation</a></li>
+            <li><a href="/cookies">Cookies</a></li>
+          </ul>
+        </nav>
       </div>
+      <p class="wrap foot__small">© {year} {identity.name}{status.demo && ' · Maquette de démonstration'}</p>
     </footer>
+    <MobileBar />
+    <script>
+      document.documentElement.classList.replace('no-js', 'js');
+      if ('serviceWorker' in navigator && location.protocol === 'https:') {
+        addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+      }
+    </script>
   </body>
 </html>
 <style>
   .demo { background: var(--ink); color: #f6ece7; text-align: center; font-size: 0.8rem; line-height: 1.45; padding: 0.55rem var(--gutter); }
   .demo p { margin: 0; }
-  .top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--cream) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
-  .top__in { display: flex; align-items: center; justify-content: space-between; min-height: 68px; gap: 1rem; }
-  .logo { display: flex; align-items: baseline; gap: 0.55rem; text-decoration: none; color: var(--ink); }
-  .logo__name { font: italic 500 2rem/1 var(--serif); color: var(--wine); }
-  .logo__tag { font-size: 0.7rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--ink-soft); }
-  nav ul { display: flex; gap: clamp(0.6rem, 2.5vw, 2rem); list-style: none; margin: 0; padding: 0; align-items: center; }
-  nav a { color: var(--ink); text-decoration: none; font-size: 0.92rem; letter-spacing: 0.04em; display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; padding-inline: 0.2rem; }
-  nav a:hover { color: var(--wine); }
-  .top__ig { color: var(--wine) !important; }
-  @media (max-width: 520px) { .hide-s { display: none; } .logo__tag { display: none; } }
-  .foot { background: var(--wine-deep); color: #f3e3df; padding-block: 3.5rem 2.5rem; }
-  .foot a { color: #fff; }
-  .foot__in p { margin: 0 0 0.6rem; }
-  .foot__brand { font: italic 500 2.2rem/1 var(--serif); color: #fff; }
-  .foot__brand span { font: 400 0.72rem var(--sans); letter-spacing: 0.22em; text-transform: uppercase; color: #f3e3df; font-style: normal; margin-left: 0.4rem; }
-  .foot__small { font-size: 0.8rem; opacity: 0.9; margin-top: 1.6rem !important; }
+  .top { position: sticky; top: 0; z-index: 20; background: var(--cream); border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top); }
+  .top__in { display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 0.75rem; }
+  .logo { display: flex; align-items: baseline; gap: 0.5rem; text-decoration: none; color: var(--ink); min-height: 44px; align-items: center; }
+  .logo__name { font: italic 500 1.9rem/1 var(--serif); color: var(--wine); }
+  .logo__tag { font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-soft); }
+  nav ul { list-style: none; margin: 0; padding: 0; }
+  .top nav ul { display: flex; gap: clamp(0.2rem, 2vw, 1.8rem); align-items: center; }
+  .top nav a { color: var(--ink); text-decoration: none; font-size: 0.95rem; display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; justify-content: center; padding-inline: 0.35rem; touch-action: manipulation; }
+  .top nav a:hover, .top nav a[aria-current='page'] { color: var(--wine); }
+  .top nav a[aria-current='page'] { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+  @media (max-width: 560px) { .logo__tag { display: none; } .top nav a { font-size: 0.95rem; padding-inline: 0.15rem; } .top nav ul { gap: 0; } }
+  @media (max-width: 380px) { .logo__name { font-size: 1.6rem; } }
+  .top nav li { flex: none; }
+  .crumbs ol { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; padding: 1rem 0 0; margin: 0; font-size: 0.85rem; color: var(--ink-soft); }
+  .crumbs li { display: flex; align-items: center; }
+  .crumbs li + li::before { content: '›'; margin-right: 0.3rem; }
+  .crumbs a { color: var(--ink-soft); display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+  .foot { background: var(--wine-deep); color: #f3e3df; padding-block: 3.5rem calc(2rem + env(safe-area-inset-bottom)); }
+  .foot a { color: #fff; display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+  .foot__in { display: grid; gap: 2rem; }
+  @media (min-width: 760px) { .foot__in { grid-template-columns: 2fr 1fr 1fr; } }
+  .foot__in p { margin: 0 0 0.4rem; }
+  .foot__brand { font: italic 500 2.2rem/1 var(--serif); color: #fff; margin-bottom: 0.8rem !important; }
+  .foot__brand span { font: 400 0.75rem var(--sans); letter-spacing: 0.2em; text-transform: uppercase; color: #f3e3df; font-style: normal; margin-left: 0.4rem; }
+  .foot__small { font-size: 0.8rem; margin-top: 2rem; margin-bottom: 0; }
+  @media (max-width: 899px) { .foot { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); } }
 </style>

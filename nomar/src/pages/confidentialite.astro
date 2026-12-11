@@ -1,0 +1,17 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+import { identity, host } from '../config/site';
+---
+<LegalPage title={`Confidentialité · ${identity.name}`} h1="Politique de confidentialité" path="/confidentialite"
+  description={`Comment le site ${identity.name} traite vos données : aucun compte, aucun cookie, aucun formulaire envoyé. Vos droits selon la loi algérienne 18-07.`}>
+  <h2>En bref</h2>
+  <p>Ce site ne crée pas de compte, ne dépose pas de cookie et n’envoie aucun formulaire à un serveur.</p>
+  <h2>Le formulaire « Commander »</h2>
+  <p>Le formulaire prépare un texte directement dans votre navigateur et le copie dans votre presse-papiers. Il n’est ni enregistré ni transmis par ce site. Il n’est envoyé que si vous le collez vous-même dans Instagram, qui applique alors sa propre politique de confidentialité (Meta).</p>
+  <h2>La carte</h2>
+  <p>La carte OpenStreetMap ne se charge que si vous appuyez sur « Afficher la carte ». Votre navigateur contacte alors les serveurs d’OpenStreetMap, qui reçoivent votre adresse IP.</p>
+  <h2>Hébergement</h2>
+  <p>Le site est hébergé par {host.name} ({host.address}). Comme tout hébergeur, il peut enregistrer des journaux techniques (adresse IP, page demandée, date) pour assurer la sécurité et le bon fonctionnement du service.</p>
+  <h2>Vos droits</h2>
+  <p>Conformément à la loi n° 18-07 du 10 juin 2018 relative à la protection des personnes physiques dans le traitement des données à caractère personnel, vous pouvez demander l’accès, la rectification ou la suppression des données vous concernant en écrivant à <a href={identity.instagram.url} rel="noopener" target="_blank">@{identity.instagram.handle}<span class="sr-only"> (nouvel onglet)</span></a>.</p>
+</LegalPage>

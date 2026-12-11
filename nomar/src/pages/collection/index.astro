@@ -1,0 +1,71 @@
+---
+import Base from '../../layouts/Base.astro';
+import NailCard from '../../components/NailCard.astro';
+import { identity, collection, paletteLabels, type Palette } from '../../config/site';
+const palettes = Object.keys(paletteLabels) as Palette[];
+const jsonLd = [{
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: `Collection ${identity.name}`,
+  mainEntity: { '@type': 'ItemList', numberOfItems: collection.length, itemListElement: collection.map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: s.title, url: identity.siteUrl ? new URL(`/collection/${s.id}`, identity.siteUrl).href : `/collection/${s.id}` })) },
+}];
+---
+<Base
+  title={`Collection de press-on nails · ${identity.name}`}
+  description={`Les ${collection.length} sets de press-on nails faits main par ${identity.name} : french, bordeaux, rose nude, perles et nœuds. Filtrez par style.`}
+  crumbs={[{ name: 'Collection', path: '/collection' }]}
+  jsonLd={jsonLd}
+>
+  <header class="wrap page-head">
+    <p class="eyebrow">{collection.length} modèles faits main</p>
+    <h1>La <em>collection</em></h1>
+    <p class="lead">Ouvrez un modèle pour le voir en grand et le commander.</p>
+  </header>
+  <section class="wrap coll" aria-label="Modèles">
+    <div class="filters" role="group" aria-label="Filtrer par style">
+      <button type="button" class="chip" data-filter="all" aria-pressed="true">Tout</button>
+      {palettes.map((p) => <button type="button" class="chip" data-filter={p} aria-pressed="false">{paletteLabels[p]}</button>)}
+    </div>
+    <p class="sr-only" aria-live="polite" data-count></p>
+    <ul class="grid">
+      {collection.map((s) => <li class="grid__item" data-palette={s.palette.join(' ')}><NailCard set={s} level="h2" /></li>)}
+    </ul>
+  </section>
+  <section class="cta-final">
+    <div class="wrap">
+      <h2>Vous avez <em>choisi</em> ?</h2>
+      <p class="lead">Le formulaire prépare votre message pour Instagram.</p>
+      <div class="btn-row"><a class="btn btn--solid" href="/contact">Commander un modèle</a></div>
+    </div>
+  </section>
+</Base>
+<script>
+  const cards = [...document.querySelectorAll<HTMLElement>('.grid__item')];
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+  const count = document.querySelector('[data-count]')!;
+  const apply = (f: string, announce = true) => {
+    chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.filter === f)));
+    let n = 0;
+    cards.forEach((card) => { const show = f === 'all' || card.dataset.palette!.split(' ').includes(f); card.hidden = !show; if (show) n++; });
+    if (announce) count.textContent = `${n} modèle${n > 1 ? 's' : ''} affiché${n > 1 ? 's' : ''}`;
+  };
+  chips.forEach((chip) => chip.addEventListener('click', () => {
+    const f = chip.dataset.filter!;
+    apply(f);
+    const u = new URL(location.href);
+    if (f === 'all') u.searchParams.delete('style'); else u.searchParams.set('style', f);
+    history.replaceState(null, '', u);
+  }));
+  const start = new URLSearchParams(location.search).get('style');
+  if (start && chips.some((c) => c.dataset.filter === start)) apply(start, false);
+</script>
+<style>
+  .coll { padding-bottom: clamp(3rem, 8vw, 6rem); }
+  .filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.6rem; max-width: 100%; }
+  .chip { font: 500 0.95rem/1 var(--sans); padding: 0.75rem 1.1rem; min-height: 44px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; touch-action: manipulation; }
+  .chip:active { transform: scale(0.97); }
+  .chip[aria-pressed='true'] { background: var(--wine); border-color: var(--wine); color: #fff; }
+  .grid { list-style: none; padding: 0; margin: 0; display: grid; gap: clamp(1rem, 2.5vw, 1.8rem); grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+  .grid__item { max-width: none; }
+  .grid__item[hidden] { display: none; }
+</style>

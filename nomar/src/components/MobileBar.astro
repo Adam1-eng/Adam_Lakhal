@@ -1,0 +1,34 @@
+---
+import { identity } from '../config/site';
+import Icon from './Icon.astro';
+const onContact = Astro.url.pathname.replace(/\/$/, '') === '/contact';
+---
+{!onContact && (
+  <div class="mbar" data-mbar aria-label="Actions rapides" role="region">
+    <a class="btn btn--solid mbar__main" href="/contact">Commander un modèle</a>
+    <a class="btn btn--ghost mbar__ig" href={identity.instagram.dmUrl} rel="noopener" target="_blank" aria-label="Écrire sur Instagram (nouvel onglet)"><Icon name="instagram" /></a>
+  </div>
+)}
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-mbar]');
+  if (bar) {
+    let typing = false;
+    const update = () => {
+      const dialogOpen = !!document.querySelector('dialog[open]');
+      const scrolled = window.scrollY > window.innerHeight * 0.5;
+      bar.classList.toggle('is-shown', scrolled && !typing && !dialogOpen);
+    };
+    addEventListener('scroll', update, { passive: true });
+    document.addEventListener('focusin', (e) => { typing = (e.target as Element).matches('input, textarea, select'); update(); });
+    document.addEventListener('focusout', () => { typing = false; update(); });
+    new MutationObserver(update).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] });
+    update();
+  }
+</script>
+<style>
+  .mbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; gap: 0.6rem; padding: 0.7rem var(--gutter) calc(0.7rem + env(safe-area-inset-bottom)); background: var(--cream); border-top: 1px solid var(--line); box-shadow: 0 -10px 30px -18px rgba(77, 12, 24, 0.4); transform: translateY(110%); visibility: hidden; transition: transform 0.22s ease, visibility 0s 0.22s; }
+  .mbar.is-shown { transform: none; visibility: visible; transition: transform 0.22s ease; }
+  .mbar__main { flex: 1; }
+  .mbar__ig { width: 52px; padding: 0; flex: none; }
+  @media (min-width: 900px) { .mbar { display: none; } }
+</style>

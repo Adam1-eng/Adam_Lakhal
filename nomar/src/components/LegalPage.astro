@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import { legalUpdated } from '../config/site';
+interface Props { title: string; h1: string; description: string; path: string }
+const { title, h1, description, path } = Astro.props;
+const date = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' }).format(new Date(legalUpdated));
+---
+<Base title={title} description={description} crumbs={[{ name: h1, path }]}>
+  <article class="wrap legal">
+    <header class="page-head">
+      <p class="eyebrow">Informations légales</p>
+      <h1>{h1}</h1>
+      <p class="maj">Mise à jour : <time datetime={legalUpdated}>{date}</time></p>
+    </header>
+    <div class="prose"><slot /></div>
+  </article>
+</Base>
+<style>
+  .legal { padding-bottom: clamp(3rem, 8vw, 6rem); max-width: 820px; }
+  .legal h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); }
+  .maj { color: var(--ink-soft); margin: 0; }
+</style>

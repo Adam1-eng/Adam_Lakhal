@@ -1,0 +1,40 @@
+---
+import { collection } from '../config/site';
+import NailCard from './NailCard.astro';
+import Icon from './Icon.astro';
+---
+<div class="caro" data-caro>
+  <div class="caro__bar">
+    <p class="caro__hint">Faites glisser pour voir les {collection.length} modèles.</p>
+    <div class="caro__btns">
+      <button type="button" class="caro__btn" data-dir="-1" aria-label="Modèles précédents"><span class="flip"><Icon name="arrow" /></span></button>
+      <button type="button" class="caro__btn" data-dir="1" aria-label="Modèles suivants"><Icon name="arrow" /></button>
+    </div>
+  </div>
+  <ul class="caro__track" tabindex="0" aria-label="Collection, défilement horizontal">
+    {collection.map((s) => <li><NailCard set={s} sizes="(min-width: 900px) 320px, 78vw" /></li>)}
+  </ul>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-caro]').forEach((c) => {
+    const track = c.querySelector<HTMLElement>('.caro__track')!;
+    c.querySelectorAll<HTMLButtonElement>('[data-dir]').forEach((b) => b.addEventListener('click', () => {
+      const item = track.querySelector('li');
+      const step = item ? item.getBoundingClientRect().width + 16 : 300;
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      track.scrollBy({ left: Number(b.dataset.dir) * step, behavior: reduce ? 'auto' : 'smooth' });
+    }));
+  });
+</script>
+<style>
+  .caro { contain: paint; }
+  .caro__bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+  .caro__hint { margin: 0; color: var(--ink-soft); font-size: 1rem; }
+  .caro__btns { display: flex; gap: 0.5rem; flex: none; }
+  .caro__btn { width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid var(--wine); background: #fff; color: var(--wine); display: grid; place-items: center; cursor: pointer; touch-action: manipulation; }
+  .caro__btn:active { background: var(--blush); }
+  .flip { display: grid; transform: scaleX(-1); }
+  .caro__track { display: grid; grid-auto-flow: column; grid-auto-columns: min(78%, 320px); gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; list-style: none; margin: 0; padding: 0 0 1rem; overscroll-behavior-x: contain; scrollbar-width: thin; }
+  .caro__track > li { scroll-snap-align: start; }
+  .caro__track:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
+</style>
