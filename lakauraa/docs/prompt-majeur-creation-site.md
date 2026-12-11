@@ -141,6 +141,18 @@ Les valeurs qui viennent de la config (courriel, délai) sont en lecture seule d
 
 ---
 
+## 7 bis. VERSION MOBILE (priorité : les clients viennent du téléphone)
+
+Mesure d'abord, corrige ensuite, à 360, 390 et 430 px (script Playwright : taille des textes, zones tactiles, débordement). Objectifs :
+- **Visibilité :** paragraphes à 16 px, aucun texte sous 12 px, contraste AA (4,5:1), « Dès 600 $ CAD », « Maquette gratuite », délais et contact visibles sans chercher. Aucun texte coupé ni chevauché. Corrige les espaces manquants entre balises voisines (`<strong>…</strong> <small>…`) : ils trompent les lecteurs d'écran.
+- **Facilité :** zones tactiles ≥ 44 × 44 px (écart ≥ 8 px), **barre d'action collée en bas** (action principale « Maquette gratuite » + WhatsApp + appel `tel:`), masquée sur la page Contact, pendant la saisie au clavier, quand une fenêtre est ouverte et tant que la bannière cookies est visible. Au plus 3 touches pour atteindre l'action principale. Navigation de 5 éléments maximum. Retour visuel immédiat au toucher (`:active`, `touch-action: manipulation`).
+- **Fatigue :** une action principale par écran, divulgation progressive (accordéons), lignes de ~60 caractères, 3 choix maximum par décision, animations < 300 ms, `prefers-reduced-motion` respecté, aucune vidéo ni son automatique, aucune fenêtre surgissante dans les 10 premières secondes.
+- **Pratiques pro :** CSS écrit pour 360 px d'abord, `clamp()`, `dvh`, `viewport-fit=cover` et `env(safe-area-inset-*)`, images AVIF/WebP avec `srcset`/`sizes`, `loading="lazy"` sous la ligne de flottaison, LCP < 2,5 s, INP < 200 ms, CLS < 0,1. Fichier `manifest.webmanifest` (installable, `theme-color`, `display: standalone`) et page `offline.html` via un service worker minimal (réseau d'abord, aucune autre mise en cache). Formulaires : un libellé par champ, `inputmode`/`autocomplete` corrects (`tel`, `email`), très peu de champs.
+- **Mesure :** compteur anonyme des clics (WhatsApp, appel, texto, contact) sans cookie ni identifiant. N'ajoute **pas** d'outil d'enregistrement de sessions (type Clarity) sans mon accord explicite : il contredit « aucun identifiant » et demande d'ouvrir la CSP.
+- À la fin, rapporte : les 10 problèmes classés par impact, ce qui a changé et l'effet attendu, une liste de contrôle réussi/échoué, et les 3 points de conversion les plus faibles avec un correctif chacun.
+
+---
+
 ## 8. SÉCURITÉ
 
 - En-têtes (CSP stricte, HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`), cookies sécurisés.
@@ -186,6 +198,9 @@ Les valeurs qui viennent de la config (courriel, délai) sont en lecture seule d
 - Ne pas afficher de courriel tant qu'aucune adresse n'est testée en réception.
 - Ne jamais réintroduire un courriel personnel sur le site.
 - Les aperçus Vercel sont protégés : utiliser un lien de partage pour me les montrer.
+- Une alerte « Cette connexion n'est pas privée » sur un téléphone, avec un certificat d'un pare-feu (ex. Fortinet), vient du réseau ou d'un VPN, pas du site : vérifie le certificat côté hébergeur, la liste Google Safe Browsing et un test depuis les serveurs de l'hébergeur avant de toucher au site.
+- Prix conseillé : un site sur mesure avec administration, SEO, sécurité et base de données vaut environ 8 000 à 18 000 $ CA sur le marché ; ne le confonds pas avec l'offre d'entrée à 600 $.
+- Garde un fichier de config unique pour les prix : changer un prix ou un délai ne doit se faire qu'à un endroit.
 
 ---
 
