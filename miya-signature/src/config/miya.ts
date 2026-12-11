@@ -31,7 +31,7 @@ export const identity = {
   name: 'Miya Signature',
   brand: 'Miya signature',
   firstName: 'Miya',
-  role: 'Lash Master & Formatrice',
+  role: 'Lash Master',
   bio: ['Extensions de cils', 'Lash Lift', 'Brow Lift', 'Tooth Gems'],
   yearsExperience: 5,
   email: 'infos@miyasignature.com',
@@ -440,52 +440,6 @@ export const policy = {
     "Il est possible de déplacer un rendez-vous une seule fois, en respectant un préavis d'au moins 48 h avant l'heure du rendez-vous.",
     'Une absence sans avis ou un oubli du rendez-vous est considéré comme une annulation tardive.',
   ],
-};
-
-// ------------------------------------------------------------
-// 7. Formations
-// ------------------------------------------------------------
-export const trainings = {
-  pitch:
-    'Le marché de la beauté explose. En 2026, les clientes chercheront toujours la rapidité, le confort et une mise en beauté durable.',
-  location: 'Près du Centropolis, Laval',
-  lashBoss: {
-    name: 'Formation Lash Boss',
-    days: 3,
-    price: 1200,
-    program: [
-      {
-        day: 'Jour 1',
-        title: 'Théorie et pratique Classique',
-        topics: ['Bases', 'Anatomie du cil', 'Isolation parfaite', 'Pose précise', 'Symétrie', 'Mapping personnalisé'],
-      },
-      {
-        day: 'Jour 2',
-        title: 'Hybride, Volume et Mega volume',
-        topics: ['Mappings', 'Bouquets équilibrés', 'Rétention optimale'],
-      },
-      {
-        day: 'Jour 3',
-        title: 'Pratique sur modèle et Business',
-        topics: ['Évaluation', 'Prix stratégiques', 'Attirer des clientes fidèles'],
-      },
-    ],
-    included: [
-      'Manuel détaillé',
-      'Examen théorique et pratique',
-      'Certification',
-      'Suivi continu après la formation',
-      'Kit professionnel complet',
-    ],
-    seats: 'Places limitées : écris-moi en DM sur Instagram pour connaître les dates.',
-    /** Dates inconnues : la section « Prochaines dates » est masquée tant que vide. */
-    nextDates: [] as string[],
-  },
-  refresher: {
-    name: 'Refresher Training',
-    subtitle: 'Perfectionnement',
-    text: 'Pour reprendre tes bases ou corriger un point précis. Toutes les infos en DM.',
-  },
 };
 
 // ------------------------------------------------------------

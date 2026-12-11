@@ -11,7 +11,6 @@ Tant qu'une info manque, le site la **masque** (rien d'inventé). Pour l'ajouter
 | 5 | Téléphone (si elle veut l'afficher) | `identity.phone` | Contact, pied de page, données structurées |
 | 6 | Témoignages ou avis clientes (réels, avec accord) | `reviews` | Section Avis sur l'accueil |
 | 7 | Boutique en ligne : oui ou non ? | `shop.enabled` | Page /boutique + lien menu |
-| 8 | Dates des prochaines formations | `trainings.lashBoss.nextDates` | Bloc « Prochaines dates » sur Formations |
 | 9 | Logo et couleurs préférées | `media.logo` / `src/styles/global.css` | Logo et palette |
 | 10 | Langue : français, anglais ou bilingue | — | Version anglaise à prévoir |
 | 11 | Durée du blanchiment dentaire : 1 h ou 1 h 30 ? (Acuity : nom « 1H », durée affichée 1 h 30) | `services` → Blanchiment dentaire | Le site affiche 1 h 30 (durée Acuity) |

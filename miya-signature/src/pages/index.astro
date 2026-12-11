@@ -4,7 +4,7 @@ import BookingCTA from '../components/BookingCTA.astro';
 import PolicySummary from '../components/PolicySummary.astro';
 import LashArt from '../components/LashArt.astro';
 import Icon from '../components/Icon.astro';
-import { identity, media, services, styleGroups, trainings, reviews } from '../config/miya';
+import { identity, media, services, styleGroups, reviews } from '../config/miya';
 import { duration, price, number } from '../lib/format';
 import { beautySalon } from '../lib/schema';
 
@@ -45,7 +45,6 @@ const highlights = [
 
 const wet = styleGroups.flatMap((g) => g.styles).find((s) => s.name.startsWith('Wet look'))!;
 const wetService = services.flatMap((c) => c.services).find((s) => s.featured)!;
-const lb = trainings.lashBoss;
 const tickerItems = styleGroups.flatMap((g) => g.styles.map((s) => s.name));
 const roman = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 ---
@@ -128,8 +127,7 @@ const roman = ['I', 'II', 'III', 'IV', 'V', 'VI'];
       <h2>Pas juste une technicienne : une <em>artiste du regard.</em></h2>
       <p class="lead">
         Depuis {identity.yearsExperience} ans, Miya pose des cils avec une obsession : le détail. Chaque mapping est pensé
-        pour ton œil, chaque extension posée avec précision. Et parce qu’elle aime transmettre, elle forme aussi les
-        futures lash artists.
+        pour ton œil, chaque extension posée avec précision.
       </p>
       <a href="/a-propos" class="link-arrow">Découvrir Miya <Icon name="arrow" /></a>
     </div>
@@ -222,33 +220,6 @@ const roman = ['I', 'II', 'III', 'IV', 'V', 'VI'];
     </div>
   </section>
 
-  <!-- FORMATION -->
-  <section class="section section--blush" aria-labelledby="training-title">
-    <div class="container training">
-      <div class="reveal">
-        <p class="eyebrow">Formations</p>
-        <h2 id="training-title">Deviens <em>Lash Boss.</em></h2>
-        <p class="lead">“{trainings.pitch}”</p>
-        <ul class="training__facts">
-          <li><strong>{lb.days} jours</strong> de théorie, de pratique et de business</li>
-          <li><strong>Certification</strong> et kit professionnel complet</li>
-          <li><strong>{price(lb.price)}</strong>, près du Centropolis</li>
-        </ul>
-        <div class="btn-row">
-          <a class="btn" href="/formations">Voir le programme <Icon name="arrow" /></a>
-          <a class="btn btn--ghost" href={identity.instagram.dmUrl}><Icon name="dm" />Écrire en DM</a>
-        </div>
-      </div>
-      <div class="training__card card reveal" aria-hidden="true">
-        {lb.program.map((d) => (
-          <div class="training__day">
-            <span>{d.day}</span>
-            <p>{d.title}</p>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
 
   {
     reviews.length > 0 && (
@@ -389,7 +360,7 @@ const roman = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 
   .intro { text-align: center; }
   .intro .eyebrow { justify-content: center; }
-  .intro h2 em, .training h2 em { color: var(--rose-deep); }
+  .intro h2 em { color: var(--rose-deep); }
   .intro .lead { margin-inline: auto; }
   .link-arrow { display: inline-flex; gap: 0.5rem; align-items: center; font-weight: 450; }
 
@@ -475,16 +446,6 @@ const roman = ['I', 'II', 'III', 'IV', 'V', 'VI'];
   .comfort__list p { margin: 0; grid-column: 2; }
   .comfort__n { font-family: var(--font-display); font-size: 1rem; color: var(--gold-text); grid-row: span 2; padding-top: 0.35rem; }
 
-  .training { display: grid; gap: 2.5rem; align-items: center; }
-  @media (min-width: 900px) { .training { grid-template-columns: 1.2fr 0.8fr; gap: 4rem; } }
-  .training .lead { font-family: var(--font-display); font-style: italic; font-size: 1.35rem; }
-  .training__facts { list-style: none; padding: 0; margin: 0 0 2rem; display: grid; gap: 0.5rem; }
-  .training__facts strong { color: var(--ink); font-weight: 500; }
-  .training__card { display: grid; gap: 0; padding: 0.5rem 1.6rem; }
-  .training__day { padding: 1.2rem 0; border-bottom: 1px solid var(--line); }
-  .training__day:last-child { border-bottom: 0; }
-  .training__day span { font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold-text); }
-  .training__day p { margin: 0.2rem 0 0; font-family: var(--font-display); font-size: 1.4rem; color: var(--ink); line-height: 1.2; }
 
   .final__script { font-size: clamp(3rem, 2rem + 4vw, 5rem); color: var(--rose-deep); margin: 0 0 0.5rem; }
   .final .lead { margin-inline: auto; }

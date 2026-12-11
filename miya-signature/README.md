@@ -1,8 +1,8 @@
 # Miya signature : site vitrine (maquette)
 
-Site statique [Astro](https://astro.build) pour Miya, Lash Master & Formatrice à Laval.
+Site statique [Astro](https://astro.build) pour Miya, Lash Master à Laval.
 
-- **Source de vérité unique :** `src/config/miya.ts` (identité, prix, durées, politique, formations, styles, boutique, légal).
+- **Source de vérité unique :** `src/config/miya.ts` (identité, prix, durées, politique, styles, boutique, légal).
 - **Statut maquette :** `status.demo = true` → bandeau « Maquette de démonstration », `noindex`, `robots.txt` bloquant.
 - **Infos manquantes :** voir `INFOS-MANQUANTES.md`.
 

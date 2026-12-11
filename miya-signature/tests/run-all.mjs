@@ -10,7 +10,7 @@ import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { join, extname } from 'node:path';
 import { createRequire } from 'node:module';
-import { identity, policy, services, status, shop, styleGroups, trainings, faq, lookLadder, refillGuide } from '../src/config/miya.ts';
+import { identity, policy, services, status, shop, styleGroups, faq, lookLadder, refillGuide } from '../src/config/miya.ts';
 import { duration, price } from '../src/lib/format.ts';
 
 const require = createRequire('/opt/node-tools/node_modules/');
@@ -102,8 +102,7 @@ for (const s of flat) {
   const it = items.find((i) => i.includes(norm(s.name)) && !items.some((o) => o !== i && o.includes(norm(s.name)) && o.length < i.length));
   ok(it && it.includes(norm(duration(s.minutes))) && it.includes(norm(price(s.price))), `prix/durée erroné : ${s.name}`);
 }
-const fText = textOf(html['/formations']);
-ok(fText.includes(norm(price(trainings.lashBoss.price))) && fText.includes('3 jours'), 'formation : prix ou durée absents');
+ok(!routes.includes('/formations') && !Object.values(html).some((h) => /href="\/formations|Lash Boss|formatrice/i.test(h)), 'la partie formation doit être retirée');
 const stText = textOf(html['/styles']);
 for (const g of styleGroups) for (const s of g.styles) ok(stText.includes(s.name), `style absent : ${s.name}`);
 ok(stText.includes('9–13 mm') && stText.includes('8–14 mm') && stText.includes('7–11 mm'), 'longueurs des styles absentes');

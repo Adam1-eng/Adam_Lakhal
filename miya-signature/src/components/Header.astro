@@ -5,7 +5,6 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const nav = [
   { href: '/services', label: 'Services' },
   { href: '/styles', label: 'Styles' },
-  { href: '/formations', label: 'Formations' },
   { href: '/a-propos', label: 'À propos' },
   ...(shop.enabled ? [{ href: '/boutique', label: 'Boutique' }] : []),
   { href: '/contact', label: 'Contact' },

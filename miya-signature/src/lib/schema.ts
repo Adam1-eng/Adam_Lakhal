@@ -1,4 +1,4 @@
-import { identity, services, trainings, legal } from '../config/miya';
+import { identity, services, legal } from '../config/miya';
 import { isoDuration } from './format';
 
 /** BeautySalon : uniquement des infos connues (pas d'adresse, téléphone ni horaires inventés). */
@@ -49,24 +49,6 @@ export function beautySalon() {
   return data;
 }
 
-export function course() {
-  const t = trainings.lashBoss;
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'Course',
-    name: t.name,
-    description: `Formation en extensions de cils sur ${t.days} jours à ${identity.location.city} : classique, hybride, volume, mega volume et business. Certification incluse.`,
-    provider: { '@type': 'Organization', name: identity.name, sameAs: identity.instagram.url },
-    inLanguage: 'fr',
-    offers: { '@type': 'Offer', price: t.price, priceCurrency: 'CAD', category: 'Paid' },
-    hasCourseInstance: {
-      '@type': 'CourseInstance',
-      courseMode: 'onsite',
-      location: { '@type': 'Place', name: t.name, address: { '@type': 'PostalAddress', addressLocality: 'Laval', addressRegion: 'QC', addressCountry: 'CA' } },
-      courseWorkload: `P${t.days}D`,
-    },
-  };
-}
 
 export function breadcrumb(items: { name: string; path: string }[]) {
   return {
