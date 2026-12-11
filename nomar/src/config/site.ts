@@ -19,7 +19,16 @@ export const identity = {
   craft: 'Des faux ongles créés à la main, set par set, puis vendus prêts à poser.',
   country: 'Algérie',
   countryCode: 'DZ',
-  city: null as string | null,
+  /** Donné par Adam : « Béjaia, Seddouk ». Adresse précise inconnue. */
+  location: {
+    city: 'Seddouk',
+    wilaya: 'Béjaïa',
+    postalCode: '06011',
+    /** Point exact (atelier / point de retrait) : inconnu. Le renseigner déplace le repère. */
+    geo: null as { lat: number; lng: number } | null,
+    /** Centre de la commune de Seddouk (OpenStreetMap, relation 4070075). */
+    townGeo: { lat: 36.54723, lng: 4.68946 },
+  },
   instagram: {
     handle: 'nomar_press_on_nails',
     url: 'https://www.instagram.com/nomar_press_on_nails/',

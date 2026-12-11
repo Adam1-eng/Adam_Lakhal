@@ -41,7 +41,7 @@ for (const [r, h] of Object.entries(html)) {
 }
 const home = html['/'];
 const homeText = textOf(home);
-ok(/<h1[^>]*>[\s\S]*press-on nails[\s\S]*Algérie[\s\S]*<\/h1>/i.test(home), 'H1 : doit contenir « press-on nails » et « Algérie »');
+ok(/<h1[^>]*>[\s\S]*press-on nails[\s\S]*Béjaïa[\s\S]*<\/h1>/i.test(home), 'H1 : doit contenir « press-on nails » et « Béjaïa »');
 for (const s of collection) {
   ok(homeText.includes(s.title) && homeText.includes(s.description), `Collection : « ${s.title} » absent`);
   ok(existsSync(new URL(`../src/assets/collection/${s.photo}`, import.meta.url)), `Photo manquante : ${s.photo}`);
@@ -52,6 +52,7 @@ ok(new Set(collection.map((s) => s.photo)).size === collection.length, 'Chaque p
 ok(!/\d[\d\s]*DA\b/.test(homeText) || collection.some((s) => s.price != null), 'Aucun prix ne doit être affiché tant qu’ils sont inconnus');
 const ld = [...home.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
 ok(ld.length === 1 && ld[0].sameAs?.[0] === identity.instagram.url, 'JSON-LD : Store avec lien Instagram');
+ok(ld[0].address?.addressLocality === identity.location.city, 'JSON-LD : ville = config');
 ok(!JSON.stringify(ld).match(/telephone|openingHours|streetAddress|geo|aggregateRating|review/), 'JSON-LD : aucune info inconnue (tél, horaires, adresse, avis)');
 const title = decode(home.match(/<title>([^<]+)/)[1]);
 const desc = decode(home.match(/name="description" content="([^"]+)/)[1]);
@@ -61,9 +62,10 @@ ok(/<html lang="fr"/.test(home), 'SEO : lang="fr"');
 
 section('Liens');
 const allowed = [identity.instagram.url, identity.instagram.dmUrl];
+const isMaps = (u) => u.startsWith('https://www.google.com/maps/');
 for (const [r, h] of Object.entries(html)) {
   for (const [, href] of h.matchAll(/href="([^"]+)"/g)) {
-    if (/^https?:/.test(href)) ok(allowed.includes(href), `${r} : lien externe non prévu ${href}`);
+    if (/^https?:/.test(href)) ok(allowed.includes(href) || isMaps(href), `${r} : lien externe non prévu ${href}`);
     else if (href.startsWith('/#')) ok(home.includes(`id="${href.slice(2)}"`), `${r} : ancre introuvable ${href}`);
     else if (href.startsWith('#')) ok(h.includes(`id="${href.slice(1)}"`), `${r} : ancre introuvable ${href}`);
     else if (href.startsWith('/') && !/\.(svg|png|css)$/.test(href)) ok(href === '/' || html[href.replace(/\/$/, '')], `${r} : lien interne cassé ${href}`);
@@ -125,6 +127,25 @@ const axeDlg = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wc
 ok(axeDlg.violations.length === 0, `Visionneuse : axe → ${axeDlg.violations.map((v) => v.id).join(', ')}`);
 await page.keyboard.press('Escape');
 ok(!(await page.evaluate(() => document.querySelector('dialog').open)), 'Visionneuse : se ferme avec Échap');
+// Carte
+const pt = identity.location.geo ?? identity.location.townGeo;
+ok(homeText.includes(`${identity.location.city}, ${identity.location.wilaya}`), 'Carte : ville et wilaya affichées');
+ok(home.includes(`marker=${pt.lat},${pt.lng}`), 'Carte : repère = coordonnées de la config');
+ok(identity.location.geo || /pas une adresse précise/.test(homeText), 'Carte : doit dire que le repère n\u2019est pas une adresse précise');
+for (const w of [360, 390, 768, 1440]) {
+  const c = await browser.newContext({ viewport: { width: w, height: 860 } });
+  const pg = await c.newPage();
+  const ext = [];
+  pg.on('request', (q) => { if (!q.url().startsWith(base)) ext.push(q.url()); });
+  await pg.goto(base + '/#carte', { waitUntil: 'networkidle' });
+  ok((await pg.$$('.map iframe')).length === 0 && ext.length === 0, `Carte @${w}px : rien de chargé avant le clic`);
+  await pg.click('.map__load');
+  await pg.waitForSelector('.map iframe');
+  const box = await pg.$eval('.map__frame', (f) => { const r = f.getBoundingClientRect(); return { l: r.left, r: r.right }; });
+  ok(box.l >= 0 && box.r <= w, `Carte @${w}px : cadre coupé (${box.l}-${box.r})`);
+  ok((await pg.evaluate(() => document.documentElement.scrollWidth)) <= w, `Carte @${w}px : débordement`);
+  await c.close();
+}
 await browser.close();
 server.close();
 

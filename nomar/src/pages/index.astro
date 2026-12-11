@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
+import MapBlock from '../components/MapBlock.astro';
 import { identity, collection, paletteLabels, media, ordering, currency, type Palette } from '../config/site';
 import { photo, price } from '../lib/photos';
 
@@ -14,25 +15,26 @@ const orderInfo = [
   ['Tailles', ordering.sizing],
 ].filter(([, v]) => v) as [string, string][];
 
+const where = `${identity.location.city}, ${identity.location.wilaya}`;
 const jsonLd = [{
   '@context': 'https://schema.org',
   '@type': 'Store',
   name: identity.name,
   description: identity.craft,
   sameAs: [identity.instagram.url],
-  address: { '@type': 'PostalAddress', addressCountry: identity.countryCode },
+  address: { '@type': 'PostalAddress', addressLocality: identity.location.city, addressRegion: identity.location.wilaya, postalCode: identity.location.postalCode, addressCountry: identity.countryCode },
 }];
 ---
 <Base
-  title={`${identity.name} · Faux ongles faits main en ${identity.country}`}
-  description={`Press-on nails créés à la main en ${identity.country} : french, bordeaux, perles, nœuds. Découvrez la collection et écrivez sur Instagram.`}
+  title={`${identity.name} · Faux ongles faits main à ${identity.location.wilaya}`}
+  description={`Press-on nails créés à la main à ${where} : french, bordeaux, perles, nœuds. Découvrez la collection et écrivez sur Instagram.`}
   jsonLd={jsonLd}
 >
   <section class="hero">
     <div class="wrap hero__in">
       <div class="hero__text">
-        <p class="eyebrow">Fait main · {identity.country}</p>
-        <h1>Des <em>press-on nails</em> faits main, en {identity.country}</h1>
+        <p class="eyebrow">Fait main · {where}</p>
+        <h1>Des <em>press-on nails</em> faits main, à {identity.location.wilaya}</h1>
         <p class="lead">{identity.craft}</p>
         <div class="hero__cta">
           <a class="btn btn--solid" href="#collection">Voir la collection <Icon name="arrow" size={18} /></a>
@@ -125,6 +127,7 @@ const jsonLd = [{
         <a class="btn btn--ghost" href={identity.instagram.url} rel="noopener" target="_blank"><Icon name="instagram" size={18} />Voir le profil<span class="sr-only"> (nouvel onglet)</span></a>
       </div>
     </div>
+    <div class="wrap contact__map"><MapBlock /></div>
   </section>
 </Base>
 
@@ -204,6 +207,7 @@ const jsonLd = [{
   .contact__in { max-width: 720px; }
   .contact .lead { margin-inline: auto; }
   .contact__cta { justify-content: center; }
+  .contact__map { margin-top: clamp(2.5rem, 6vw, 4rem); }
   .order { display: grid; gap: 0.6rem; text-align: left; margin: 2rem auto 0; max-width: 480px; }
   .order div { display: flex; gap: 1rem; border-bottom: 1px solid var(--line); padding-bottom: 0.5rem; }
   .order dt { font-weight: 500; min-width: 7rem; }
