@@ -1,0 +1,84 @@
+---
+import '@fontsource/cormorant-garamond/400.css';
+import '@fontsource/cormorant-garamond/500.css';
+import '@fontsource/cormorant-garamond/500-italic.css';
+import '@fontsource-variable/jost';
+import '../styles/global.css';
+import { identity, status } from '../config/site';
+import Icon from '../components/Icon.astro';
+
+interface Props { title: string; description: string; jsonLd?: Record<string, unknown>[] }
+const { title, description, jsonLd = [] } = Astro.props;
+const robots = status.demo ? 'noindex, nofollow' : 'index, follow, max-image-preview:large';
+const year = new Date().getFullYear();
+---
+<!doctype html>
+<html lang="fr" class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content={robots} />
+    <meta name="theme-color" content="#fbf6f1" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_DZ" />
+    <meta property="og:site_name" content={identity.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {jsonLd.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
+    <script is:inline>document.documentElement.classList.replace('no-js', 'js');</script>
+  </head>
+  <body>
+    <a class="skip-link" href="#contenu">Aller au contenu</a>
+    {status.demo && <aside class="demo" aria-label="Avertissement"><p>{status.demoBanner}</p></aside>}
+    <header class="top">
+      <div class="wrap top__in">
+        <a class="logo" href="/">
+          <span class="logo__name">{identity.brand}</span>
+          <span class="logo__tag">{identity.tagline}</span>
+          <span class="sr-only">(accueil)</span>
+        </a>
+        <nav aria-label="Navigation principale">
+          <ul>
+            <li><a href="/#collection">Collection</a></li>
+            <li class="hide-s"><a href="/#atelier">L’atelier</a></li>
+            <li><a class="top__ig" href={identity.instagram.url} rel="noopener" target="_blank">
+              <Icon name="instagram" /><span class="hide-s">Instagram</span><span class="sr-only"> @{identity.instagram.handle} (nouvel onglet)</span>
+            </a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="contenu" tabindex="-1"><slot /></main>
+    <footer class="foot">
+      <div class="wrap foot__in">
+        <p class="foot__brand">{identity.brand} <span>{identity.tagline}</span></p>
+        <p>{identity.craft}</p>
+        <p><a href={identity.instagram.url} rel="noopener" target="_blank">@{identity.instagram.handle}<span class="sr-only"> (nouvel onglet)</span></a></p>
+        <p class="foot__small">© {year} {identity.name}{status.demo && ' · Maquette de démonstration'}</p>
+      </div>
+    </footer>
+  </body>
+</html>
+<style>
+  .demo { background: var(--ink); color: #f6ece7; text-align: center; font-size: 0.8rem; line-height: 1.45; padding: 0.55rem var(--gutter); }
+  .demo p { margin: 0; }
+  .top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--cream) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  .top__in { display: flex; align-items: center; justify-content: space-between; min-height: 68px; gap: 1rem; }
+  .logo { display: flex; align-items: baseline; gap: 0.55rem; text-decoration: none; color: var(--ink); }
+  .logo__name { font: italic 500 2rem/1 var(--serif); color: var(--wine); }
+  .logo__tag { font-size: 0.7rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--ink-soft); }
+  nav ul { display: flex; gap: clamp(0.6rem, 2.5vw, 2rem); list-style: none; margin: 0; padding: 0; align-items: center; }
+  nav a { color: var(--ink); text-decoration: none; font-size: 0.92rem; letter-spacing: 0.04em; display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; padding-inline: 0.2rem; }
+  nav a:hover { color: var(--wine); }
+  .top__ig { color: var(--wine) !important; }
+  @media (max-width: 520px) { .hide-s { display: none; } .logo__tag { display: none; } }
+  .foot { background: var(--wine-deep); color: #f3e3df; padding-block: 3.5rem 2.5rem; }
+  .foot a { color: #fff; }
+  .foot__in p { margin: 0 0 0.6rem; }
+  .foot__brand { font: italic 500 2.2rem/1 var(--serif); color: #fff; }
+  .foot__brand span { font: 400 0.72rem var(--sans); letter-spacing: 0.22em; text-transform: uppercase; color: #f3e3df; font-style: normal; margin-left: 0.4rem; }
+  .foot__small { font-size: 0.8rem; opacity: 0.9; margin-top: 1.6rem !important; }
+</style>

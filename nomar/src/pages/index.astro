@@ -1,0 +1,211 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { identity, collection, paletteLabels, media, ordering, currency, type Palette } from '../config/site';
+import { photo, price } from '../lib/photos';
+
+const palettes = Object.keys(paletteLabels) as Palette[];
+const shapes = [...new Set(collection.map((s) => s.shape))];
+const orderInfo = [
+  ['Livraison', ordering.delivery],
+  ['Paiement', ordering.payment],
+  ['Délai', ordering.leadTime],
+  ['Tailles', ordering.sizing],
+].filter(([, v]) => v) as [string, string][];
+
+const jsonLd = [{
+  '@context': 'https://schema.org',
+  '@type': 'Store',
+  name: identity.name,
+  description: identity.craft,
+  sameAs: [identity.instagram.url],
+  address: { '@type': 'PostalAddress', addressCountry: identity.countryCode },
+}];
+---
+<Base
+  title={`${identity.name} · Faux ongles faits main en ${identity.country}`}
+  description={`Press-on nails créés à la main en ${identity.country} : french, bordeaux, perles, nœuds. Découvrez la collection et écrivez sur Instagram.`}
+  jsonLd={jsonLd}
+>
+  <section class="hero">
+    <div class="wrap hero__in">
+      <div class="hero__text">
+        <p class="eyebrow">Fait main · {identity.country}</p>
+        <h1>Des <em>press-on nails</em> faits main, en {identity.country}</h1>
+        <p class="lead">{identity.craft}</p>
+        <div class="hero__cta">
+          <a class="btn btn--solid" href="#collection">Voir la collection <Icon name="arrow" size={18} /></a>
+          <a class="btn btn--ghost" href={identity.instagram.dmUrl} rel="noopener" target="_blank"><Icon name="message" size={18} />Écrire sur Instagram<span class="sr-only"> (nouvel onglet)</span></a>
+        </div>
+        <ul class="facts" aria-label="En bref">
+          <li><strong>{collection.length}</strong> modèles</li>
+          <li>Formes <strong>{shapes.join(' et ')}</strong></li>
+          <li>Créés <strong>à la main</strong></li>
+        </ul>
+      </div>
+      <figure class="hero__photo">
+        <Image src={photo(media.hero)} alt={collection.find((s) => s.photo === media.hero)?.alt ?? ''} widths={[360, 560, 736]} sizes="(min-width: 900px) 460px, 86vw" loading="eager" fetchpriority="high" />
+      </figure>
+    </div>
+  </section>
+
+  <section id="collection" class="collection" aria-labelledby="collection-titre">
+    <div class="wrap">
+      <header class="sec-head">
+        <p class="eyebrow">La collection</p>
+        <h2 id="collection-titre">Chaque set, <em>une création</em></h2>
+        <p class="lead">Touchez une photo pour la voir en grand.</p>
+      </header>
+      <div class="filters" role="group" aria-label="Filtrer par style">
+        <button type="button" class="chip" data-filter="all" aria-pressed="true">Tout</button>
+        {palettes.map((p) => <button type="button" class="chip" data-filter={p} aria-pressed="false">{paletteLabels[p]}</button>)}
+      </div>
+      <p class="sr-only" aria-live="polite" data-count></p>
+      <ul class="grid">
+        {collection.map((s) => {
+          const p = price(s.price, currency.label);
+          return (
+            <li class="card" data-palette={s.palette.join(' ')}>
+              <button type="button" class="card__zoom" data-zoom={s.id} aria-label={`Agrandir : ${s.title}`}>
+                <Image src={photo(s.photo)} alt={s.alt} widths={[320, 480, 736]} sizes="(min-width: 1100px) 360px, (min-width: 700px) 45vw, 92vw" />
+                <span class="card__icon"><Icon name="zoom" size={18} /></span>
+              </button>
+              <div class="card__body">
+                <h3>{s.title}</h3>
+                <p>{s.description}</p>
+                <p class="card__tags"><span>Forme {s.shape}</span>{p && <span class="card__price">{p}</span>}</p>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </section>
+
+  <dialog class="viewer" aria-labelledby="viewer-titre">
+    <button type="button" class="viewer__close" data-close aria-label="Fermer"><Icon name="close" /></button>
+    {collection.map((s) => (
+      <figure data-view={s.id} hidden>
+        <Image src={photo(s.photo)} alt={s.alt} widths={[736]} sizes="min(92vw, 736px)" />
+        <figcaption><span class="viewer__t">{s.title}</span> — {s.description}</figcaption>
+      </figure>
+    ))}
+    <h2 id="viewer-titre" class="sr-only">Photo agrandie</h2>
+  </dialog>
+
+  <section id="atelier" class="atelier" aria-labelledby="atelier-titre">
+    <div class="wrap atelier__in">
+      <div class="atelier__photos">
+        {media.craft.map((f, i) => (
+          <Image class={`atelier__p atelier__p--${i}`} src={photo(f)} alt={collection.find((s) => s.photo === f)?.alt ?? ''} widths={[320, 480]} sizes="(min-width: 900px) 280px, 45vw" />
+        ))}
+      </div>
+      <div class="atelier__text">
+        <p class="eyebrow">L’atelier</p>
+        <h2 id="atelier-titre">Posés, laqués, <em>finis à la main</em></h2>
+        <p>Pas de production en série : chaque set est créé à la main, ongle par ongle, avant d’être vendu prêt à poser.</p>
+        <p>French classique, bordeaux laqué, fleurs, cœurs, perles et nœuds : la collection se découvre en photos, et les nouveautés sur Instagram.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="contact" aria-labelledby="contact-titre">
+    <div class="wrap contact__in">
+      <p class="eyebrow">Un modèle vous plaît ?</p>
+      <h2 id="contact-titre">Écrivez sur <em>Instagram</em></h2>
+      <p class="lead">Pour une question ou un modèle de la collection, envoyez un message à <strong>@{identity.instagram.handle}</strong>.</p>
+      {orderInfo.length > 0 && (
+        <dl class="order">
+          {orderInfo.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+        </dl>
+      )}
+      <div class="hero__cta contact__cta">
+        <a class="btn btn--solid" href={identity.instagram.dmUrl} rel="noopener" target="_blank"><Icon name="message" size={18} />Envoyer un message<span class="sr-only"> (nouvel onglet)</span></a>
+        <a class="btn btn--ghost" href={identity.instagram.url} rel="noopener" target="_blank"><Icon name="instagram" size={18} />Voir le profil<span class="sr-only"> (nouvel onglet)</span></a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const grid = document.querySelector('.grid')!;
+  const cards = [...grid.querySelectorAll<HTMLElement>('.card')];
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+  const count = document.querySelector('[data-count]')!;
+  chips.forEach((chip) => chip.addEventListener('click', () => {
+    const f = chip.dataset.filter!;
+    chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+    let n = 0;
+    cards.forEach((card) => {
+      const show = f === 'all' || card.dataset.palette!.split(' ').includes(f);
+      card.hidden = !show;
+      if (show) n++;
+    });
+    count.textContent = `${n} modèle${n > 1 ? 's' : ''} affiché${n > 1 ? 's' : ''}`;
+  }));
+
+  const dlg = document.querySelector<HTMLDialogElement>('.viewer')!;
+  const views = [...dlg.querySelectorAll<HTMLElement>('[data-view]')];
+  document.querySelectorAll<HTMLButtonElement>('[data-zoom]').forEach((b) => b.addEventListener('click', () => {
+    views.forEach((v) => (v.hidden = v.dataset.view !== b.dataset.zoom));
+    dlg.showModal();
+  }));
+  dlg.querySelector('[data-close]')!.addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+</script>
+
+<style>
+  .hero { padding-block: clamp(2.5rem, 7vw, 5.5rem) clamp(3.5rem, 8vw, 6rem); background: radial-gradient(120% 90% at 85% 10%, var(--blush) 0%, transparent 60%); overflow: hidden; }
+  .hero__in { display: grid; gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+  @media (min-width: 900px) { .hero__in { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); } }
+  .hero__cta { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 1.8rem; }
+  .facts { display: flex; flex-wrap: wrap; gap: 0.5rem 1.6rem; list-style: none; padding: 0; margin: 2.2rem 0 0; color: var(--ink-soft); font-size: 0.92rem; }
+  .facts strong { color: var(--wine); font-weight: 500; }
+  .hero__photo { margin: 0; justify-self: center; width: min(100%, 460px); position: relative; }
+  .hero__photo::before { content: ''; position: absolute; inset: -14px 14px 14px -14px; border: 1px solid var(--gold); border-radius: 240px 240px var(--radius) var(--radius); opacity: 0.55; }
+  .hero__photo :global(img) { position: relative; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 240px 240px var(--radius) var(--radius); box-shadow: 0 30px 60px -30px rgba(77, 12, 24, 0.45); }
+  @media (max-width: 899px) { .hero__photo { width: min(78%, 340px); } }
+
+  .sec-head { max-width: 640px; margin-bottom: 2rem; }
+  .filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 2rem; }
+  .chip { font: 500 0.88rem/1 var(--sans); letter-spacing: 0.03em; padding: 0.75rem 1.15rem; min-height: 44px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; }
+  .chip[aria-pressed='true'] { background: var(--wine); border-color: var(--wine); color: #fff; }
+  .grid { list-style: none; padding: 0; margin: 0; display: grid; gap: clamp(1rem, 2.5vw, 1.8rem); grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+  .card { background: #fff; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); display: flex; flex-direction: column; }
+  .card[hidden] { display: none; }
+  .card__zoom { position: relative; display: block; padding: 0; border: 0; background: var(--blush); cursor: zoom-in; width: 100%; }
+  .card__zoom :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; transition: transform 0.5s ease; }
+  .card__zoom:hover :global(img) { transform: scale(1.04); }
+  .card__icon { position: absolute; right: 0.8rem; bottom: 0.8rem; width: 38px; height: 38px; border-radius: 50%; background: rgba(255, 255, 255, 0.92); color: var(--wine); display: grid; place-items: center; }
+  .card__body { padding: 1.2rem 1.3rem 1.4rem; }
+  .card__body h3 { margin-bottom: 0.35rem; }
+  .card__body p { margin: 0; color: var(--ink-soft); font-size: 0.95rem; }
+  .card__tags { display: flex; justify-content: space-between; gap: 1rem; margin-top: 0.9rem !important; font-size: 0.78rem !important; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold) !important; }
+  .card__price { color: var(--wine); font-weight: 500; letter-spacing: 0.04em; }
+
+  .viewer { border: 0; padding: 0; background: transparent; max-width: min(92vw, 736px); max-height: 92vh; overflow: visible; }
+  .viewer::backdrop { background: rgba(43, 22, 25, 0.82); }
+  .viewer figure { margin: 0; }
+  .viewer :global(img) { max-height: 78vh; width: auto; margin-inline: auto; border-radius: 14px; }
+  .viewer figcaption { color: #fff; text-align: center; margin-top: 0.8rem; font-size: 0.95rem; }
+  .viewer__t { font: italic 500 1.25rem var(--serif); }
+  .viewer__close { position: absolute; top: -0.6rem; right: -0.6rem; z-index: 2; width: 44px; height: 44px; border-radius: 50%; border: 0; background: #fff; color: var(--wine); display: grid; place-items: center; cursor: pointer; }
+
+  .atelier { background: var(--blush); }
+  .atelier__in { display: grid; gap: clamp(2rem, 6vw, 5rem); align-items: center; }
+  @media (min-width: 900px) { .atelier__in { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+  .atelier__photos { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: start; }
+  .atelier__photos :global(.atelier__p) { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--radius); }
+  .atelier__photos :global(.atelier__p--1) { margin-top: 3rem; }
+  .atelier__text p:not(.eyebrow) { color: var(--ink-soft); max-width: 46ch; }
+
+  .contact { text-align: center; }
+  .contact__in { max-width: 720px; }
+  .contact .lead { margin-inline: auto; }
+  .contact__cta { justify-content: center; }
+  .order { display: grid; gap: 0.6rem; text-align: left; margin: 2rem auto 0; max-width: 480px; }
+  .order div { display: flex; gap: 1rem; border-bottom: 1px solid var(--line); padding-bottom: 0.5rem; }
+  .order dt { font-weight: 500; min-width: 7rem; }
+  .order dd { margin: 0; color: var(--ink-soft); }
+</style>

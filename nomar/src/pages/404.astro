@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import { identity } from '../config/site';
+---
+<Base title={`Page introuvable · ${identity.name}`} description={`Cette page n’existe pas. Retournez à l’accueil pour découvrir la collection de press-on nails faits main de ${identity.name}.`}>
+  <section><div class="wrap" style="text-align:center">
+    <h1>Page <em>introuvable</em></h1>
+    <p><a class="btn btn--solid" href="/">Retour à l’accueil</a></p>
+  </div></section>
+</Base>
